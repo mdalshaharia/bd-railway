@@ -1,15 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import { AuthNav } from "./auth-nav";
 
 const links = [
   { href: "/", label: "Home" },
   { href: "/search", label: "Train Information" },
   { href: "/contact", label: "Contact Us" },
-];
-
-const authLinks = [
-  { href: "/sign-in", label: "Login" },
-  { href: "/sign-up", label: "Register" },
 ];
 
 const Navbar = () => {
@@ -41,18 +37,7 @@ const Navbar = () => {
         </ul>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Link
-            href="/sign-in"
-            className="rounded-md px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:text-[#DA924E]"
-          >
-            Login
-          </Link>
-          <Link
-            href="/sign-up"
-            className="rounded-md text-[#DA924E] px-4 py-2 text-sm font-semibold"
-          >
-            Register
-          </Link>
+          <AuthNav />
         </div>
 
         <details className="relative lg:hidden">
@@ -74,7 +59,7 @@ const Navbar = () => {
           </summary>
           <div className="absolute right-0 mt-2 w-56 rounded-md border border-stone-200 bg-white p-2 shadow-lg">
             <ul className="flex flex-col text-sm font-medium text-zinc-700">
-              {[...links, ...authLinks].map((link) => (
+              {links.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
@@ -85,6 +70,9 @@ const Navbar = () => {
                 </li>
               ))}
             </ul>
+            <div className="mt-2 border-t border-stone-200 pt-2">
+              <AuthNav />
+            </div>
           </div>
         </details>
       </nav>

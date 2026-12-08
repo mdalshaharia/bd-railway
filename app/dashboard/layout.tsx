@@ -1,7 +1,17 @@
-import type { ReactNode } from "react";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { requireStaff } from "@/lib/session";
 
-// Hint: protected staff layout. Session/role checks happen in proxy + API.
-export default function DashboardLayout({ children }: { children: ReactNode }) {
-  return <DashboardShell>{children}</DashboardShell>;
+export const instant = false;
+
+export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
+  const session = await requireStaff("/dashboard");
+
+  return (
+    <DashboardShell
+      role={session.user.role}
+      userName={session.user.name ?? session.user.email}
+    >
+      {children}
+    </DashboardShell>
+  );
 }

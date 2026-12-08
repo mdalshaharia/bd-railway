@@ -1,6 +1,12 @@
 // Hint: plain GET form so it works without client JS. Convert to a client
 // component only if you need live validation / station autocomplete.
-export function SearchForm() {
+type SearchFormProps = {
+  from?: string;
+  to?: string;
+  date?: string;
+};
+
+export function SearchForm({ from = "", to = "", date = "" }: SearchFormProps = {}) {
   return (
     <form
       action="/search"
@@ -15,6 +21,7 @@ export function SearchForm() {
           id="from"
           name="from"
           placeholder="Dhaka"
+          defaultValue={from}
           className="h-10 w-full rounded-md border border-zinc-200 bg-transparent px-3 text-sm dark:border-zinc-800"
         />
       </div>
@@ -26,6 +33,7 @@ export function SearchForm() {
           id="to"
           name="to"
           placeholder="Chattogram"
+          defaultValue={to}
           className="h-10 w-full rounded-md border border-zinc-200 bg-transparent px-3 text-sm dark:border-zinc-800"
         />
       </div>
@@ -37,6 +45,7 @@ export function SearchForm() {
           id="date"
           name="date"
           type="date"
+          defaultValue={date}
           className="h-10 w-full rounded-md border border-zinc-200 bg-transparent px-3 text-sm dark:border-zinc-800"
         />
       </div>

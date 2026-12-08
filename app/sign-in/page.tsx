@@ -2,8 +2,14 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignInForm } from "@/components/auth/sign-in-form";
 
-// Hint: SCR-004. Pass `nextPath` after wiring searchParams/Suspense.
-export default function SignInPage() {
+export const instant = false;
+
+export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
+  const params = await searchParams;
+  const rawNext = typeof params.next === "string" ? params.next : undefined;
+  const nextPath =
+    rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : undefined;
+
   return (
     <AuthShell
       title="Sign in"
@@ -17,7 +23,7 @@ export default function SignInPage() {
         </p>
       }
     >
-      <SignInForm />
+      <SignInForm nextPath={nextPath} />
     </AuthShell>
   );
 }

@@ -1,13 +1,17 @@
-import type { SessionRole } from "./session";
-
 export const SIGN_IN_PATH = "/sign-in";
 export const DASHBOARD_PATH = "/dashboard";
 
-export function isStaffRole(role?: SessionRole | null): boolean {
+export type RoleLike = string | null | undefined;
+
+export function isStaffRole(role?: RoleLike): boolean {
   return role === "operator" || role === "admin";
 }
 
-export function resolvePostAuthPath(role?: SessionRole | null): string {
+export function isAdminRole(role?: RoleLike): boolean {
+  return role === "admin";
+}
+
+export function resolvePostAuthPath(role?: RoleLike): string {
   return isStaffRole(role) ? DASHBOARD_PATH : "/";
 }
 
