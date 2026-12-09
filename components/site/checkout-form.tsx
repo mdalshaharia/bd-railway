@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiClientError } from "@/lib/api";
-import { confirmBooking, getBooking, type Booking } from "@/lib/railway";
+import { getBooking, initiatePayment, type Booking } from "@/lib/railway";
 import { cn } from "@/lib/utils";
 
 type CheckoutFormProps = {
@@ -148,12 +148,11 @@ export function CheckoutForm({ bookingId }: CheckoutFormProps) {
     setError(null);
 
     try {
-      const updated = await confirmBooking(
+      const result = await initiatePayment(
         booking.id,
         names.map((name) => name.trim()),
       );
-      router.push(`/bookings/${updated.id}`);
-      router.refresh();
+      window.location.assign(result.checkout.redirectUrl);
     } catch (submitError) {
       if (submitError instanceof ApiClientError && submitError.status === 401) {
         router.push(`/sign-in?next=${encodeURIComponent(`/checkout/${booking.id}`)}`);
@@ -163,12 +162,14 @@ export function CheckoutForm({ bookingId }: CheckoutFormProps) {
       setError(
         submitError instanceof ApiClientError
           ? submitError.message
-          : "Could not confirm this booking. Please try again.",
+          : "Could not start payment. Please try again.",
       );
 
       if (
         submitError instanceof ApiClientError &&
-        (submitError.code === "HOLD_EXPIRED" || submitError.status === 409)
+        (submitError.code === "HOLD_EXPIRED" ||
+          submitError.code === "BOOKING_NOT_PAYABLE" ||
+          submitError.status === 409)
       ) {
         await reloadBooking();
       }
@@ -237,7 +238,10 @@ export function CheckoutForm({ bookingId }: CheckoutFormProps) {
             <p>
               {booking.status === "confirmed"
                 ? "This booking is already confirmed."
-                : "These seats are no longer held. Please select seats again."}
+                : booking.status === "refund_notice"
+                  ? booking.refundNotice?.message ??
+                    "Ticket is not available anymore. Your money will be refunded in 48 hours."
+                  : "These seats are no longer held. Please select seats again."}
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
@@ -298,8 +302,14 @@ export function CheckoutForm({ bookingId }: CheckoutFormProps) {
                       : `Seats are held for ${formatDuration(remainingMs ?? 0)}. Names must match the number of seats.`}
                   </p>
                   <Button type="submit" className="w-full" disabled={!canSubmit || submitting}>
-                    {submitting ? "Confirming..." : "Confirm booking"}
+                    {submitting
+                      ? "Redirecting to SSLCommerz..."
+                      : `Pay ${formatMoney(booking.totalAmount, booking.currency)} with SSLCommerz`}
                   </Button>
+                  <p className="text-center text-xs text-zinc-500">
+                    You will be redirected to SSLCommerz to complete payment securely. Card
+                    details are never entered on this site.
+                  </p>
                 </div>
               </CardContent>
             </Card>

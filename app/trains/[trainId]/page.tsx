@@ -83,7 +83,7 @@ export default async function TrainDetailsPage({ params, searchParams }: PagePro
   return (
     <div>
       <Navbar />
-      <main className="mx-auto w-full max-w-6xl px-4 py-8">
+      <main className="mx-auto w-full max-w-7xl px-4 py-8">
         <CoachSeatSelection
           train={{
             id: train.id,

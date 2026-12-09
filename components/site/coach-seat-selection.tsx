@@ -466,134 +466,181 @@ export function CoachSeatSelection({
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="space-y-6">
-            <div className="space-y-6">
-              {classGroups.map((group) => (
-                <section key={group.name} className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h2 className="text-lg font-semibold">{group.name}</h2>
-                      <p className="text-xs text-zinc-500">
-                        {group.availableSeats} available of {group.totalSeats} seats
-                      </p>
-                    </div>
-                    <Badge variant="outline">
-                      {group.coaches.length} coach{group.coaches.length === 1 ? "" : "es"}
-                    </Badge>
-                  </div>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {classGroups.map((group) => {
+                const selectedInGroup = group.coaches.some(
+                  (coach) => coach.coachId === selectedCoachId,
+                );
 
-                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    {group.coaches.map((coach) => {
-                      const active = coach.coachId === selectedCoachId;
-                      return (
-                        <button
-                          key={coach.coachId}
-                          type="button"
-                          onClick={() => setSelectedCoachId(coach.coachId)}
-                          className={cn(
-                            "rounded-lg border p-4 text-left transition-colors",
-                            active
-                              ? "border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-950/30"
-                              : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-700",
-                          )}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="font-semibold">{coach.coachCode}</p>
-                            <Badge variant={coach.availableSeats > 0 ? "success" : "secondary"}>
-                              {coach.availableSeats}/{coach.totalSeats}
-                            </Badge>
-                          </div>
-                          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                            {coach.coachName}
-                          </p>
+                return (
+                  <Fragment key={group.name}>
+                    <section className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
+                      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-200 pb-3 dark:border-zinc-800">
+                        <div>
+                          <h2 className="text-lg font-semibold">{group.name}</h2>
                           <p className="text-xs text-zinc-500">
-                            {coach.coachClass ?? group.name}
+                            {group.availableSeats} available of {group.totalSeats} seats
                           </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              ))}
-            </div>
+                        </div>
+                        <Badge variant="outline">
+                          {group.coaches.length} coach
+                          {group.coaches.length === 1 ? "" : "es"}
+                        </Badge>
+                      </div>
 
-            {selectedCoach ? (
-              <Card>
-                <CardHeader className="flex-row items-center justify-between space-y-0">
-                  <CardTitle>
-                    {selectedCoach.coachCode} · {selectedCoach.coachName}
-                  </CardTitle>
-                  <Badge variant={selectedCoach.availableSeats > 0 ? "success" : "secondary"}>
-                    {selectedCoach.availableSeats} available
-                  </Badge>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-600 dark:text-zinc-400">
-                    {[
-                      ["Available", seatStyles.available],
-                      ["Booked", seatStyles.booked],
-                      ["Held", seatStyles.held],
-                      ["Selected", seatStyles.selected],
-                      ["Unavailable", seatStyles.unavailable],
-                    ].map(([label, style]) => (
-                      <span key={label} className="inline-flex items-center gap-1.5">
-                        <span className={cn("h-3 w-3 rounded-sm border", style)} />
-                        {label}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/50">
-                    <div className="mx-auto w-max space-y-2">
-                      <p className="text-center text-[11px] font-medium uppercase tracking-wide text-zinc-400">
-                        Front of coach
-                      </p>
-                      {chunkSeats(selectedCoach.seats, coachLayout(selectedCoach).perRow).map(
-                        (row, rowIndex) => {
-                          const { aisleAfter } = coachLayout(selectedCoach);
+                      <div className="space-y-3">
+                        {group.coaches.map((coach) => {
+                          const active = coach.coachId === selectedCoachId;
                           return (
-                            <div key={rowIndex} className="flex justify-center gap-1.5 sm:gap-2">
-                              {row.map((seat, seatIndex) => {
-                                const key = seatKey(seat);
-                                const selected = selectedSet.has(key);
-                                const state = selected ? "selected" : visualStateOf(seat);
-                                const disabled =
-                                  state === "booked" ||
-                                  state === "held" ||
-                                  state === "unavailable" ||
-                                  holdState !== "idle";
-
-                                return (
-                                  <Fragment key={key}>
-                                    {seatIndex === aisleAfter ? (
-                                      <span className="w-4 sm:w-8" aria-hidden />
-                                    ) : null}
-                                    <button
-                                      type="button"
-                                      onClick={() => toggleSeat(seat)}
-                                      disabled={disabled}
-                                      aria-pressed={selected}
-                                      aria-label={`Seat ${seat.seatNumber ?? seat.seatId} ${state}`}
-                                      className={cn(
-                                        "flex h-10 w-10 items-center justify-center rounded-md border text-[11px] font-semibold transition-colors sm:h-11 sm:w-11 sm:text-xs",
-                                        seatStyles[state],
-                                        disabled ? "cursor-not-allowed" : "cursor-pointer",
-                                      )}
-                                    >
-                                      {seat.seatNumber ?? "–"}
-                                    </button>
-                                  </Fragment>
-                                );
-                              })}
-                            </div>
+                            <button
+                              key={coach.coachId}
+                              type="button"
+                              onClick={() => setSelectedCoachId(coach.coachId)}
+                              className={cn(
+                                "w-full rounded-lg border p-4 text-left transition-colors",
+                                active
+                                  ? "border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-950/30"
+                                  : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-700",
+                              )}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div>
+                                  <p className="font-semibold">{coach.coachCode}</p>
+                                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                                    {coach.coachName}
+                                  </p>
+                                </div>
+                                <Badge
+                                  variant={
+                                    coach.availableSeats > 0 ? "success" : "secondary"
+                                  }
+                                >
+                                  {coach.availableSeats}/{coach.totalSeats}
+                                </Badge>
+                              </div>
+                              <p className="mt-1 text-xs text-zinc-500">
+                                {coach.coachClass ?? group.name}
+                              </p>
+                            </button>
                           );
-                        },
-                      )}
-                      <p className="text-center text-[11px] text-zinc-400">Rear of coach</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ) : null}
+                        })}
+                      </div>
+                    </section>
+
+                    {selectedInGroup && selectedCoach ? (
+                      <div className="md:col-span-2 lg:col-span-3">
+                        <Card>
+                          <CardHeader className="gap-3 p-5">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                              <div>
+                                <CardTitle>
+                                  {selectedCoach.coachCode} - {selectedCoach.coachName}
+                                </CardTitle>
+                                <p className="mt-1 text-sm text-zinc-500">
+                                  {selectedCoach.coachClass ?? group.name} |{" "}
+                                  {selectedCoach.availableSeats} of{" "}
+                                  {selectedCoach.totalSeats} seats available
+                                </p>
+                              </div>
+                              <Badge
+                                variant={
+                                  selectedCoach.availableSeats > 0
+                                    ? "success"
+                                    : "secondary"
+                                }
+                              >
+                                {selectedCoach.availableSeats} available
+                              </Badge>
+                            </div>
+                          </CardHeader>
+                          <CardContent className="space-y-5 p-5 pt-0">
+                            <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-600 dark:text-zinc-400">
+                              {[
+                                ["Available", seatStyles.available],
+                                ["Booked", seatStyles.booked],
+                                ["Held", seatStyles.held],
+                                ["Selected", seatStyles.selected],
+                                ["Unavailable", seatStyles.unavailable],
+                              ].map(([label, style]) => (
+                                <span
+                                  key={label}
+                                  className="inline-flex items-center gap-1.5"
+                                >
+                                  <span
+                                    className={cn("h-3.5 w-3.5 rounded-sm border", style)}
+                                  />
+                                  {label}
+                                </span>
+                              ))}
+                            </div>
+
+                            <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+                              <div className="mx-auto w-max space-y-3">
+                                <p className="text-center text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-400">
+                                  Front of coach
+                                </p>
+                                {chunkSeats(
+                                  selectedCoach.seats,
+                                  coachLayout(selectedCoach).perRow,
+                                ).map((row, rowIndex) => {
+                                  const { aisleAfter } = coachLayout(selectedCoach);
+                                  return (
+                                    <div
+                                      key={rowIndex}
+                                      className="flex justify-center gap-2 sm:gap-3"
+                                    >
+                                      {row.map((seat, seatIndex) => {
+                                        const key = seatKey(seat);
+                                        const selected = selectedSet.has(key);
+                                        const state = selected
+                                          ? "selected"
+                                          : visualStateOf(seat);
+                                        const disabled =
+                                          state === "booked" ||
+                                          state === "held" ||
+                                          state === "unavailable" ||
+                                          holdState !== "idle";
+
+                                        return (
+                                          <Fragment key={key}>
+                                            {seatIndex === aisleAfter ? (
+                                              <span className="w-5 sm:w-10" aria-hidden />
+                                            ) : null}
+                                            <button
+                                              type="button"
+                                              onClick={() => toggleSeat(seat)}
+                                              disabled={disabled}
+                                              aria-pressed={selected}
+                                              aria-label={`Seat ${seat.seatNumber ?? seat.seatId} ${state}`}
+                                              className={cn(
+                                                "flex h-11 w-11 items-center justify-center rounded-md border text-xs font-semibold transition-colors sm:h-12 sm:w-12 sm:text-sm",
+                                                seatStyles[state],
+                                                disabled
+                                                  ? "cursor-not-allowed"
+                                                  : "cursor-pointer",
+                                              )}
+                                            >
+                                              {seat.seatNumber ?? "?"}
+                                            </button>
+                                          </Fragment>
+                                        );
+                                      })}
+                                    </div>
+                                  );
+                                })}
+                                <p className="text-center text-[11px] text-zinc-400">
+                                  Rear of coach
+                                </p>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    ) : null}
+                  </Fragment>
+                );
+              })}
+            </div>
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">

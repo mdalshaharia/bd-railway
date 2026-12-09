@@ -160,6 +160,13 @@ export function BookingDetail({ bookingId }: BookingDetailProps) {
         </Badge>
       </div>
 
+      {booking.status === "refund_notice" ? (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+          {booking.refundNotice?.message ??
+            "Ticket is not available anymore. Your money will be refunded in 48 hours."}
+        </div>
+      ) : null}
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Card>
           <CardHeader>
@@ -231,6 +238,14 @@ export function BookingDetail({ bookingId }: BookingDetailProps) {
                   {formatMoney(booking.totalAmount, booking.currency)}
                 </span>
               </div>
+              {booking.totalPaid != null ? (
+                <div className="flex items-center justify-between">
+                  <span className="text-zinc-600 dark:text-zinc-400">Amount paid</span>
+                  <span className="font-semibold">
+                    {formatMoney(booking.totalPaid, booking.currency)}
+                  </span>
+                </div>
+              ) : null}
               <div className="flex items-center justify-between">
                 <span className="text-zinc-600 dark:text-zinc-400">Status</span>
                 <span className="font-semibold">{statusText(booking)}</span>
@@ -254,7 +269,7 @@ export function BookingDetail({ bookingId }: BookingDetailProps) {
                     href={`/checkout/${booking.id}`}
                     className="inline-flex h-10 w-full items-center justify-center rounded-md bg-zinc-900 px-4 text-sm font-medium text-white dark:bg-zinc-50 dark:text-zinc-900"
                   >
-                    Continue to passenger details
+                    Continue to payment
                   </Link>
                 ) : (
                   <Link

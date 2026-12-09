@@ -130,12 +130,18 @@ export type BookingSeat = {
 
 export type BookingStatus = "pending" | "confirmed" | "refund_notice" | "expired";
 
+export type RefundNotice = {
+  code: string;
+  message: string;
+};
+
 export type Booking = {
   id: string;
   reference: string;
   passengerId: string;
   trainId: string;
   serviceRunId: string | null;
+  providerTransactionId?: string | null;
   travelDate: string | null;
   fromStation: string | null;
   toStation: string | null;
@@ -156,6 +162,10 @@ export type Booking = {
   arrivalTime: string | null;
   holdExpiresAt: string | null;
   holdExpired: boolean;
+  totalPaid?: number | null;
+  totalPaidMinor?: number | null;
+  paymentSucceededAt?: string | null;
+  refundNotice?: RefundNotice | null;
   confirmedAt: string | null;
   createdAt: string | null;
   updatedAt: string | null;
@@ -250,6 +260,30 @@ export async function confirmBooking(
   return apiFetch<Booking>(`/bookings/${encodeURIComponent(bookingId)}/confirm`, {
     method: "POST",
     body: JSON.stringify({ passengerNames }),
+  });
+}
+
+export type PaymentCheckout = {
+  provider: "SSLCOMMERZ";
+  providerTransactionId: string;
+  redirectUrl: string;
+  amount: number;
+  amountMinor: number;
+  currency: string;
+};
+
+export type InitiatePaymentResult = {
+  bookingId: string;
+  checkout: PaymentCheckout;
+};
+
+export async function initiatePayment(
+  bookingId: string,
+  passengerNames: string[],
+): Promise<InitiatePaymentResult> {
+  return apiFetch<InitiatePaymentResult>("/payments", {
+    method: "POST",
+    body: JSON.stringify({ bookingId, passengerNames }),
   });
 }
 
